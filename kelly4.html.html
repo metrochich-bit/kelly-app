@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelly Betting Strategy - Standard vs Aggressiva</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #121212;
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px 0;
+            border-bottom: 1px solid #333;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: #4CAF50;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #9e9e9e;
+        }
+
+        .card {
+            background-color: #1e1e1e;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            border: 1px solid #333;
+        }
+
+        .card h2 {
+            color: #4CAF50;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .status-item {
+            background-color: #2a2a2a;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .status-item h3 {
+            font-size: 0.9rem;
+            color: #9e9e9e;
+            margin-bottom: 5px;
+        }
+
+        .status-item p {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #e0e0e0;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            background-color: #2a2a2a;
+            border: 1px solid #444;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 1rem;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+        }
+
+        .btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: background-color 0.3s;
+            margin-right: 10px;
+        }
+
+        .btn:hover {
+            background-color: #45a049;
+        }
+
+        .btn-reset {
+            background-color: #f44336;
+        }
+
+        .btn-reset:hover {
+            background-color: #d32f2f;
+        }
+
+        .btn-secondary {
+            background-color: #FF9800;
+        }
+
+        .btn-secondary:hover {
+            background-color: #F57C00;
+        }
+
+        .btn-aggressive {
+            background-color: #E91E63;
+        }
+
+        .btn-aggressive:hover {
+            background-color: #C2185B;
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .strategy-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .strategy-option {
+            flex: 1;
+            padding: 15px;
+            background-color: #2a2a2a;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .strategy-option:hover {
+            background-color: #333;
+        }
+
+        .strategy-option.selected {
+            border-color: #4CAF50;
+            background-color: #2e3e2e;
+        }
+
+        .strategy-option.aggressive.selected {
+            border-color: #E91E63;
+            background-color: #3e2e35;
+        }
+
+        .strategy-option h3 {
+            margin-bottom: 8px;
+            color: #fff;
+        }
+
+        .strategy-option p {
+            font-size: 0.9rem;
+            color: #9e9e9e;
+        }
+
+        .strategy-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .strategy-badge.standard {
+            background-color: #4CAF50;
+        }
+
+        .strategy-badge.aggressive {
+            background-color: #E91E63;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #333;
+        }
+
+        th {
+            background-color: #2a2a2a;
+            color: #4CAF50;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        tr:hover {
+            background-color: #2a2a2a;
+        }
+
+        .win {
+            color: #4CAF50;
+        }
+
+        .loss {
+            color: #f44336;
+        }
+
+        .cycle-indicator {
+            display: inline-block;
+            background-color: #2a2a2a;
+            color: #4CAF50;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-left: 10px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border-radius: 6px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            transform: translateX(150%);
+            transition: transform 0.3s ease-out;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.error {
+            background-color: #f44336;
+        }
+
+        .progress-info {
+            background-color: #2a2a2a;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #FF9800;
+        }
+
+        .progress-info h3 {
+            color: #FF9800;
+            margin-bottom: 10px;
+        }
+
+        .progress-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .view-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .view-title {
+            font-size: 1.8rem;
+            color: #4CAF50;
+        }
+
+        @media (max-width: 768px) {
+            .status-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            table {
+                font-size: 0.9rem;
+            }
+            
+            th, td {
+                padding: 8px 10px;
+            }
+            
+            .view-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .btn-container {
+                flex-direction: column;
+            }
+            
+            .btn {
+                margin-right: 0;
+                margin-bottom: 10px;
+            }
+            
+            .strategy-selector {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Kelly Betting Strategy</h1>
+            <p class="subtitle">Gestione avanzata del bankroll con puntata progressiva</p>
+        </header>
+
+        <!-- Vista Principale -->
+        <div id="mainView">
+            <!-- Impostazioni Iniziali -->
+            <div class="card" id="setupCard">
+                <h2>Configurazione Iniziale</h2>
+                
+                <div class="form-group">
+                    <label>Scegli la tua strategia:</label>
+                    <div class="strategy-selector">
+                        <div class="strategy-option standard" id="standardStrategy">
+                            <h3>Standard <span class="strategy-badge standard">A</span></h3>
+                            <p>Dopo una perdita, ricomincia con il 17.5% del bankroll attuale</p>
+                            <p><strong>Vantaggio:</strong> Più sicura, drawdown contenuti</p>
+                        </div>
+                        <div class="strategy-option aggressive" id="aggressiveStrategy">
+                            <h3>Aggressiva <span class="strategy-badge aggressive">B</span></h3>
+                            <p>Dopo una perdita, ricomincia con la stessa puntata del ciclo perso</p>
+                            <p><strong>Vantaggio:</strong> Profitti più elevati, rischio maggiore</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="initialCapital">Capitale Iniziale (€):</label>
+                    <input type="number" id="initialCapital" step="0.01" min="0" placeholder="Inserisci il capitale iniziale">
+                </div>
+                <button id="startBtn" class="btn">Avvia Strategia</button>
+            </div>
+
+            <!-- Stato Attuale -->
+            <div class="card hidden" id="statusCard">
+                <h2>Stato Attuale <span class="cycle-indicator" id="cycleIndicator">Ciclo 1</span></h2>
+                <div class="status-grid">
+                    <div class="status-item">
+                        <h3>Saldo Attuale</h3>
+                        <p id="currentBalance">0.00€</p>
+                    </div>
+                    <div class="status-item">
+                        <h3>Puntata Base del Ciclo</h3>
+                        <p id="baseBet">0.00€</p>
+                    </div>
+                    <div class="status-item">
+                        <h3>Prossima Puntata</h3>
+                        <p id="nextBet">0.00€</p>
+                    </div>
+                    <div class="status-item">
+                        <h3>Profitto Totale</h3>
+                        <p id="totalProfit">0.00€</p>
+                    </div>
+                </div>
+                
+                <!-- Progresso Ciclo -->
+                <div class="progress-info">
+                    <h3>Progresso Ciclo Corrente</h3>
+                    <div class="progress-item">
+                        <span>Scommesse nel Ciclo:</span>
+                        <span id="betsInCycle">0/4</span>
+                    </div>
+                    <div class="progress-item">
+                        <span>Profitti Accumulati:</span>
+                        <span id="cycleProfits">0.00€</span>
+                    </div>
+                    <div class="progress-item">
+                        <span>Strategia Attiva:</span>
+                        <span id="activeStrategy">Standard</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Scommessa -->
+            <div class="card hidden" id="betCard">
+                <h2>Nuova Scommessa</h2>
+                <div class="form-group">
+                    <label for="betOdds">Quota Reale Puntata:</label>
+                    <input type="number" id="betOdds" step="0.01" min="1.01" placeholder="Es: 1.20">
+                </div>
+                <div class="form-group">
+                    <label for="betOutcome">Esito:</label>
+                    <select id="betOutcome">
+                        <option value="win">Vinto</option>
+                        <option value="loss">Perso</option>
+                    </select>
+                </div>
+                <div class="btn-container">
+                    <button id="addBetBtn" class="btn">Registra Scommessa</button>
+                    <button id="resetStrategyBtn" class="btn btn-reset">Resetta Strategia</button>
+                    <button id="viewHistoryBtn" class="btn btn-secondary">Vedi Storico Completo</button>
+                </div>
+            </div>
+
+            <!-- Storico Scommesse Corrente -->
+            <div class="card hidden" id="currentHistoryCard">
+                <h2>Storico Scommesse Corrente</h2>
+                <div style="overflow-x: auto;">
+                    <table id="currentHistoryTable">
+                        <thead>
+                            <tr>
+                                <th>Data/Ora</th>
+                                <th>Ciclo</th>
+                                <th>Puntata</th>
+                                <th>Quota</th>
+                                <th>Esito</th>
+                                <th>Saldo Prima</th>
+                                <th>Saldo Dopo</th>
+                                <th>Profitto</th>
+                            </tr>
+                        </thead>
+                        <tbody id="currentHistoryBody">
+                            <!-- Righe dinamiche -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vista Storico Completo -->
+        <div id="historyView" class="hidden">
+            <div class="card">
+                <div class="view-header">
+                    <h2 class="view-title">Storico Completo delle Scommesse</h2>
+                    <button id="backToMainBtn" class="btn btn-secondary">Torna alla Strategia</button>
+                </div>
+                
+                <div style="overflow-x: auto;">
+                    <table id="fullHistoryTable">
+                        <thead>
+                            <tr>
+                                <th>Data/Ora</th>
+                                <th>Ciclo</th>
+                                <th>Puntata</th>
+                                <th>Quota</th>
+                                <th>Esito</th>
+                                <th>Saldo Prima</th>
+                                <th>Saldo Dopo</th>
+                                <th>Profitto</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fullHistoryBody">
+                            <!-- Righe dinamiche -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="btn-container" style="margin-top: 20px;">
+                    <button id="clearHistoryBtn" class="btn btn-reset">Azzera Storico Completo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Variabili globali per lo stato
+            let initialCapital = 0;
+            let currentBalance = 0;
+            let currentCycle = 1;
+            let betsInCycle = 0;
+            let baseBet = 0;
+            let cycleProfits = 0; // Profitti accumulati nel ciclo corrente
+            let currentHistory = []; // Storico della sessione corrente
+            let fullHistory = []; // Storico completo di tutte le sessioni
+            let strategyType = 'standard'; // 'standard' o 'aggressive'
+            let lastBaseBet = 0; // Per la strategia aggressiva
+            
+            // Elementi DOM
+            const mainView = document.getElementById('mainView');
+            const historyView = document.getElementById('historyView');
+            
+            const setupCard = document.getElementById('setupCard');
+            const statusCard = document.getElementById('statusCard');
+            const betCard = document.getElementById('betCard');
+            const currentHistoryCard = document.getElementById('currentHistoryCard');
+            
+            const standardStrategy = document.getElementById('standardStrategy');
+            const aggressiveStrategy = document.getElementById('aggressiveStrategy');
+            const initialCapitalInput = document.getElementById('initialCapital');
+            const startBtn = document.getElementById('startBtn');
+            const currentBalanceSpan = document.getElementById('currentBalance');
+            const baseBetSpan = document.getElementById('baseBet');
+            const nextBetSpan = document.getElementById('nextBet');
+            const totalProfitSpan = document.getElementById('totalProfit');
+            const cycleIndicator = document.getElementById('cycleIndicator');
+            const betsInCycleSpan = document.getElementById('betsInCycle');
+            const cycleProfitsSpan = document.getElementById('cycleProfits');
+            const activeStrategySpan = document.getElementById('activeStrategy');
+            
+            const betOddsInput = document.getElementById('betOdds');
+            const betOutcomeSelect = document.getElementById('betOutcome');
+            const addBetBtn = document.getElementById('addBetBtn');
+            const resetStrategyBtn = document.getElementById('resetStrategyBtn');
+            const viewHistoryBtn = document.getElementById('viewHistoryBtn');
+            
+            const currentHistoryBody = document.getElementById('currentHistoryBody');
+            const fullHistoryBody = document.getElementById('fullHistoryBody');
+            const backToMainBtn = document.getElementById('backToMainBtn');
+            const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+            const notification = document.getElementById('notification');
+            
+            // Carica dati salvati
+            loadFromLocalStorage();
+            
+            // Event Listeners
+            standardStrategy.addEventListener('click', () => selectStrategy('standard'));
+            aggressiveStrategy.addEventListener('click', () => selectStrategy('aggressive'));
+            startBtn.addEventListener('click', startStrategy);
+            addBetBtn.addEventListener('click', addBet);
+            resetStrategyBtn.addEventListener('click', resetStrategy);
+            viewHistoryBtn.addEventListener('click', showHistoryView);
+            backToMainBtn.addEventListener('click', showMainView);
+            clearHistoryBtn.addEventListener('click', clearFullHistory);
+            
+            function selectStrategy(type) {
+                strategyType = type;
+                
+                // Aggiorna l'interfaccia
+                if (type === 'standard') {
+                    standardStrategy.classList.add('selected');
+                    aggressiveStrategy.classList.remove('selected');
+                } else {
+                    aggressiveStrategy.classList.add('selected');
+                    standardStrategy.classList.remove('selected');
+                }
+            }
+            
+            function startStrategy() {
+                initialCapital = parseFloat(initialCapitalInput.value);
+                if (isNaN(initialCapital) || initialCapital <= 0) {
+                    showNotification('Inserisci un capitale iniziale valido', true);
+                    return;
+                }
+                
+                if (!strategyType) {
+                    showNotification('Seleziona una strategia prima di iniziare', true);
+                    return;
+                }
+                
+                currentBalance = initialCapital;
+                currentCycle = 1;
+                betsInCycle = 0;
+                baseBet = initialCapital * 0.175; // 17.5%
+                cycleProfits = 0;
+                currentHistory = [];
+                lastBaseBet = baseBet; // Memorizza per la strategia aggressiva
+                
+                updateStatus();
+                saveToLocalStorage();
+                
+                setupCard.classList.add('hidden');
+                statusCard.classList.remove('hidden');
+                betCard.classList.remove('hidden');
+                currentHistoryCard.classList.remove('hidden');
+                
+                updateCurrentHistory();
+                showNotification(`Strategia ${strategyType === 'standard' ? 'Standard' : 'Aggressiva'} avviata con successo!`);
+            }
+            
+            function updateStatus() {
+                currentBalanceSpan.textContent = currentBalance.toFixed(2) + '€';
+                baseBetSpan.textContent = baseBet.toFixed(2) + '€';
+                
+                // Calcola prossima puntata: baseBet + profitti accumulati nel ciclo
+                const nextBetAmount = baseBet + cycleProfits;
+                nextBetSpan.textContent = nextBetAmount.toFixed(2) + '€';
+                
+                betsInCycleSpan.textContent = betsInCycle + '/4';
+                cycleIndicator.textContent = 'Ciclo ' + currentCycle;
+                cycleProfitsSpan.textContent = cycleProfits.toFixed(2) + '€';
+                
+                const strategyName = strategyType === 'standard' ? 'Standard' : 'Aggressiva';
+                activeStrategySpan.textContent = strategyName;
+                activeStrategySpan.className = strategyType === 'standard' ? 'strategy-badge standard' : 'strategy-badge aggressive';
+                
+                const profit = currentBalance - initialCapital;
+                totalProfitSpan.textContent = (profit >= 0 ? '+' : '') + profit.toFixed(2) + '€';
+                totalProfitSpan.className = profit >= 0 ? 'win' : 'loss';
+            }
+            
+            function addBet() {
+                const odds = parseFloat(betOddsInput.value);
+                const outcome = betOutcomeSelect.value;
+                
+                if (isNaN(odds) || odds < 1.01) {
+                    showNotification('Inserisci una quota valida (minimo 1.01)', true);
+                    return;
+                }
+                
+                const balanceBefore = currentBalance;
+                let profit = 0;
+                
+                // Calcola la puntata effettiva per questa scommessa
+                const betAmount = baseBet + cycleProfits;
+                
+                // Memorizza i dati prima di modificare lo stato
+                const betData = {
+                    date: new Date().toLocaleString(),
+                    cycle: currentCycle,
+                    bet: betAmount,
+                    odds: odds,
+                    outcome: outcome,
+                    balanceBefore: balanceBefore,
+                    strategy: strategyType
+                };
+                
+                if (outcome === 'win') {
+                    profit = betAmount * (odds - 1);
+                    currentBalance += profit;
+                    cycleProfits += profit; // Aggiungi il profitto ai profitti del ciclo
+                    betsInCycle++;
+                    
+                    if (betsInCycle >= 4) {
+                        // Ciclo completato, inizia nuovo ciclo
+                        currentCycle++;
+                        betsInCycle = 0;
+                        
+                        // Calcola nuova baseBet per il nuovo ciclo
+                        baseBet = currentBalance * 0.175; // 17.5% del bankroll attuale
+                        cycleProfits = 0; // Reset profitti del ciclo
+                        lastBaseBet = baseBet; // Memorizza per la strategia aggressiva
+                        showNotification('Ciclo completato! Avviato nuovo ciclo.');
+                    }
+                } else {
+                    // Perdita - inizia nuovo ciclo
+                    currentBalance -= betAmount;
+                    currentCycle++;
+                    betsInCycle = 0;
+                    
+                    // Calcola nuova baseBet in base alla strategia
+                    if (strategyType === 'standard') {
+                        baseBet = currentBalance * 0.175; // 17.5% del bankroll attuale
+                    } else {
+                        // Strategia aggressiva: stessa baseBet del ciclo precedente
+                        baseBet = lastBaseBet;
+                    }
+                    
+                    cycleProfits = 0; // Reset profitti del ciclo
+                    lastBaseBet = baseBet; // Memorizza per il prossimo ciclo
+                    showNotification('Scommessa persa. Avviato nuovo ciclo.');
+                }
+                
+                // Completa i dati della scommessa
+                betData.balanceAfter = currentBalance;
+                betData.profit = outcome === 'win' ? profit : -betAmount;
+                betData.outcome = outcome === 'win' ? 'Vinto' : 'Perso';
+                
+                // Aggiungi allo storico corrente
+                currentHistory.push(betData);
+                
+                // Aggiungi anche allo storico completo
+                fullHistory.push({...betData});
+                
+                updateStatus();
+                updateCurrentHistory();
+                saveToLocalStorage();
+                
+                // Reset form
+                betOddsInput.value = '';
+                betOutcomeSelect.value = 'win';
+            }
+            
+            function updateCurrentHistory() {
+                currentHistoryBody.innerHTML = '';
+                currentHistory.forEach(bet => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${bet.date}</td>
+                        <td>${bet.cycle}</td>
+                        <td>${bet.bet.toFixed(2)}€</td>
+                        <td>${bet.odds}</td>
+                        <td class="${bet.outcome === 'Vinto' ? 'win' : 'loss'}">${bet.outcome}</td>
+                        <td>${bet.balanceBefore.toFixed(2)}€</td>
+                        <td>${bet.balanceAfter.toFixed(2)}€</td>
+                        <td class="${bet.profit >= 0 ? 'win' : 'loss'}">${bet.profit >= 0 ? '+' : ''}${bet.profit.toFixed(2)}€</td>
+                    `;
+                    currentHistoryBody.appendChild(row);
+                });
+            }
+            
+            function updateFullHistory() {
+                fullHistoryBody.innerHTML = '';
+                fullHistory.forEach(bet => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${bet.date}</td>
+                        <td>${bet.cycle}</td>
+                        <td>${bet.bet.toFixed(2)}€</td>
+                        <td>${bet.odds}</td>
+                        <td class="${bet.outcome === 'Vinto' ? 'win' : 'loss'}">${bet.outcome}</td>
+                        <td>${bet.balanceBefore.toFixed(2)}€</td>
+                        <td>${bet.balanceAfter.toFixed(2)}€</td>
+                        <td class="${bet.profit >= 0 ? 'win' : 'loss'}">${bet.profit >= 0 ? '+' : ''}${bet.profit.toFixed(2)}€</td>
+                    `;
+                    fullHistoryBody.appendChild(row);
+                });
+            }
+            
+            function resetStrategy() {
+                if (confirm('Sei sicuro di voler resettare la strategia corrente? I dati verranno salvati nello storico completo.')) {
+                    // Resetta la strategia corrente
+                    initialCapital = 0;
+                    currentBalance = 0;
+                    currentCycle = 1;
+                    betsInCycle = 0;
+                    baseBet = 0;
+                    cycleProfits = 0;
+                    currentHistory = [];
+                    lastBaseBet = 0;
+                    
+                    initialCapitalInput.value = '';
+                    setupCard.classList.remove('hidden');
+                    statusCard.classList.add('hidden');
+                    betCard.classList.add('hidden');
+                    currentHistoryCard.classList.add('hidden');
+                    
+                    saveToLocalStorage();
+                    showNotification('Strategia resettata. Storico salvato.');
+                }
+            }
+            
+            function showHistoryView() {
+                mainView.classList.add('hidden');
+                historyView.classList.remove('hidden');
+                updateFullHistory();
+            }
+            
+            function showMainView() {
+                historyView.classList.add('hidden');
+                mainView.classList.remove('hidden');
+            }
+            
+            function clearFullHistory() {
+                if (confirm('Sei sicuro di voler azzerare completamente lo storico? Questa azione è irreversibile.')) {
+                    fullHistory = [];
+                    updateFullHistory();
+                    saveToLocalStorage();
+                    showNotification('Storico azzerato con successo.');
+                }
+            }
+            
+            function saveToLocalStorage() {
+                const data = {
+                    initialCapital,
+                    currentBalance,
+                    currentCycle,
+                    betsInCycle,
+                    baseBet,
+                    cycleProfits,
+                    currentHistory,
+                    fullHistory,
+                    strategyType,
+                    lastBaseBet
+                };
+                localStorage.setItem('kellyBettingData', JSON.stringify(data));
+            }
+            
+            function loadFromLocalStorage() {
+                const savedData = localStorage.getItem('kellyBettingData');
+                if (savedData) {
+                    const data = JSON.parse(savedData);
+                    initialCapital = data.initialCapital || 0;
+                    currentBalance = data.currentBalance || 0;
+                    currentCycle = data.currentCycle || 1;
+                    betsInCycle = data.betsInCycle || 0;
+                    baseBet = data.baseBet || 0;
+                    cycleProfits = data.cycleProfits || 0;
+                    currentHistory = data.currentHistory || [];
+                    fullHistory = data.fullHistory || [];
+                    strategyType = data.strategyType || 'standard';
+                    lastBaseBet = data.lastBaseBet || 0;
+                    
+                    // Imposta la strategia selezionata nell'interfaccia
+                    selectStrategy(strategyType);
+                    
+                    if (initialCapital > 0) {
+                        initialCapitalInput.value = initialCapital;
+                        updateStatus();
+                        updateCurrentHistory();
+                        
+                        setupCard.classList.add('hidden');
+                        statusCard.classList.remove('hidden');
+                        betCard.classList.remove('hidden');
+                        currentHistoryCard.classList.remove('hidden');
+                    }
+                } else {
+                    // Seleziona la strategia standard come default
+                    selectStrategy('standard');
+                }
+            }
+            
+            function showNotification(message, isError = false) {
+                notification.textContent = message;
+                notification.className = 'notification' + (isError ? ' error' : '');
+                notification.classList.add('show');
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>
